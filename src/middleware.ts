@@ -35,6 +35,21 @@ export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.profile = profile;
 
   const pathname = context.url.pathname;
+
+  // Als Supabase de redirectTo niet accepteert (staat niet in de Redirect
+  // URLs-lijst) of als de link vanuit het Supabase-dashboard verstuurd is,
+  // valt hij terug op de Site URL (de root). Zonder deze doorverwijzing zou
+  // de code daar verloren gaan in de redirect naar /login.
+  const authCode = context.url.searchParams.get('code');
+  const tokenHash = context.url.searchParams.get('token_hash');
+  if (
+    context.request.method === 'GET' &&
+    (authCode || tokenHash) &&
+    !pathname.startsWith('/wachtwoord-resetten')
+  ) {
+    return context.redirect(`/wachtwoord-resetten${context.url.search}`);
+  }
+
   const isPublic = PUBLIC_PATHS.some((p) => pathname.startsWith(p)) || pathname.startsWith('/api/auth');
 
   if (!user && !isPublic) {
