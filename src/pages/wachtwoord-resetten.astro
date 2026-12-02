@@ -7,8 +7,16 @@ const supabase = createSupabaseServerClient(Astro.cookies, Astro.request);
 
 const code = Astro.url.searchParams.get('code');
 let sessionError: string | null = null;
+const tokenHash = Astro.url.searchParams.get('token_hash');
+const otpType = Astro.url.searchParams.get('type');
 if (code) {
   const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) sessionError = error.message;
+} else if (tokenHash) {
+  const { error } = await supabase.auth.verifyOtp({
+    token_hash: tokenHash,
+    type: otpType === 'invite' ? 'invite' : 'recovery'
+  });
   if (error) sessionError = error.message;
 }
 
