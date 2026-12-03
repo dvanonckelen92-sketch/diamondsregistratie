@@ -169,6 +169,17 @@ export const admin = {
     }
   }),
 
+  deleteExtraPayment: defineAction({
+    accept: 'form',
+    input: z.object({ id: z.string().uuid() }),
+    handler: async ({ id }, context) => {
+      requireAdmin(context);
+      const { error } = await context.locals.supabase.from('extra_payments').delete().eq('id', id);
+      if (error) throw new ActionError({ code: 'BAD_REQUEST', message: error.message });
+      return { success: true };
+    }
+  }),
+
   reopenMonth: defineAction({
     accept: 'form',
     input: z.object({

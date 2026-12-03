@@ -19,6 +19,7 @@ if (!juf) {
 
 const createResult = Astro.getActionResult(actions.admin.createExtraPayment);
 const paidResult = Astro.getActionResult(actions.admin.markExtraPaid);
+const deleteResult = Astro.getActionResult(actions.admin.deleteExtraPayment);
 const vandaag = new Date().toISOString().slice(0, 10);
 ---
 
@@ -68,6 +69,7 @@ const vandaag = new Date().toISOString().slice(0, 10);
     </form>
     {createResult?.error && <p class="mt-2 text-sm text-red-600">{createResult.error.message}</p>}
     {paidResult?.error && <p class="mt-2 text-sm text-red-600">{paidResult.error.message}</p>}
+    {deleteResult?.error && <p class="mt-2 text-sm text-red-600">{deleteResult.error.message}</p>}
   </div>
 
   <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
@@ -99,17 +101,32 @@ const vandaag = new Date().toISOString().slice(0, 10);
                 </span>
               </td>
               <td class="px-3 py-2">
-                {e.status !== 'betaald' && (
-                  <form method="POST" action={actions.admin.markExtraPaid}>
-                    <input type="hidden" name="ids" value={e.id} />
+                <div class="flex justify-end gap-2">
+                  {e.status !== 'betaald' && (
+                    <form method="POST" action={actions.admin.markExtraPaid}>
+                      <input type="hidden" name="ids" value={e.id} />
+                      <button
+                        type="submit"
+                        class="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-brand-gold hover:text-brand-gold-dark"
+                      >
+                        Markeer betaald
+                      </button>
+                    </form>
+                  )}
+                  <form
+                    method="POST"
+                    action={actions.admin.deleteExtraPayment}
+                    onsubmit="return confirm('Deze extra vergoeding definitief verwijderen?');"
+                  >
+                    <input type="hidden" name="id" value={e.id} />
                     <button
                       type="submit"
-                      class="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-brand-gold hover:text-brand-gold-dark"
+                      class="rounded-md border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
                     >
-                      Markeer betaald
+                      Verwijderen
                     </button>
                   </form>
-                )}
+                </div>
               </td>
             </tr>
           ))
